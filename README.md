@@ -1,86 +1,90 @@
 # KneeCheck
 
-A fully **offline** webcam app for knee assessments (KKH × NYP
-research prototype), suitable for patients of any age. MediaPipe Pose measures the knee joint angle
-(hip–knee–ankle); MediaPipe Face Mesh captures a per-user neutral-face
-**baseline**, and during exercises a **pain level** (estimated from facial expression) is
-computed as the weighted deviation from that baseline (brow lowering, brow
-knitting, eye squeezing, lip pressing, mouth-corner droop).
+KneeCheck is a Windows desktop prototype for recording knee movement during rehabilitation exercises. It uses a webcam and MediaPipe pose landmarks to estimate knee angles, count repetitions, and time balance holds. It can also compare facial movement during an exercise with a neutral-face baseline to calculate an experimental pain-level estimate.
 
-**Privacy by default** — sessions store only landmark coordinates and derived
-scores. Saving video requires flipping an explicit switch on the setup page
-(default OFF). The app makes no network calls.
+> **Research prototype:** KneeCheck is not a medical device and does not diagnose injuries or replace advice from a qualified clinician. Angle and facial-expression estimates can be affected by camera position, lighting, clothing, and tracking quality.
 
-## Run it
+## Features
+
+- **Sit to Stand**, **Knee Bends (range of motion)**, and **Single Leg Stance** activities.
+- Live webcam preview with pose overlay, selected-knee angle, exercise progress, and tracking guidance.
+- New and returning user profiles, including a neutral-face baseline scan.
+- Session summaries with repetition or hold results, knee-angle statistics, and difficulty rating.
+- Optional video recording. Video capture is off by default; the app can save landmark and session data without saving video.
+- Local session and profile storage. The app is designed to run offline after its dependencies are installed.
+
+## Requirements
+
+- Windows 10 or later
+- Python 3.11
+- A webcam
+
+## Install and run
+
+The application source is in `Knee-check-main`. Open PowerShell in the repository folder and run:
 
 ```powershell
-cd knee-check-main
-pip install -r requirements.txt
+Set-Location .\Knee-check-main
+py -3.11 -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-Windows, Python 3.10+, any standard webcam. If no camera is found the app
-shows a retry page instead of crashing.
+You can also launch the app with `KneeCheck.bat` from `Knee-check-main`; it starts the app with the Python 3.11 launcher. If PowerShell blocks virtual-environment activation, run the app with the virtual-environment interpreter directly:
 
-## Build the Windows installer
-
-On Windows, install the project requirements in `venv`, then run
-`.\build_windows.ps1` from PowerShell. The script builds the offline app and,
-if Inno Setup 6 is installed, creates `dist\KneeCheck-Setup18.exe`. The installer
-adds Start Menu shortcuts and offers an optional desktop shortcut. Profiles,
-camera settings, and sessions from the installed app are saved under
-`%LOCALAPPDATA%\KneeCheck` so they remain writable when the app is installed
-under Program Files.
-
-## The flow
-
-1. **Home** — "New user" (name → profile → 5-second relaxed-face scan with
-   live feedback + progress bar) or "Returning user" (loads the saved baseline —
-   **the scan is skipped**; a *Redo my face scan* button is on the profile
-   page if it's stale).
-2. **Choose an activity** — Sit to Stand / Knee Bends (ROM) / Single Leg
-   Stance — then its options: legs (Sit to Stand supports both-legs with a
-   measured side, or single-leg), sets × reps (or seconds per hold), and the
-   optional video switch. Unfinished sessions report the average per set.
-3. **Live** — skeleton overlay, knee-angle tag at the joint, face inset,
-   top status bar, star-per-rep row (or hold bar), colored pain-level meter,
-   Finish / Stop buttons. The app tracks **only the chosen leg** — if it isn't
-   visible it asks the user to step back rather than switching legs.
-4. **Results** — reps / best hold, min/avg/max knee angle, avg/max pain level,
-   difficulty rating, and where everything was saved.
-
-## What each session saves (`sessions/<user>_<exercise>_<time>/`)
-
-| File              | Contents                                                            |
-| ----------------- | ------------------------------------------------------------------- |
-| `frames.csv`      | per frame: time, knee angle, reps/hold, pain score + 5 sub-scores, tracking flags |
-| `face_points.csv` | 468 face landmarks (x, y, z) per frame                              |
-| `summary.csv`     | key–value session summary                                           |
-| `capture.mp4`     | **only** if the video switch was on                                 |
-
-Profiles (baseline JSON) live in `profiles/<name>/profile.json`.
-
-## Tuning (clinicians)
-
-Everything adjustable is a named constant at the top of
-[`settings.py`](settings.py): rep thresholds, targets, pain scales /
-weights / level cut-offs, baseline duration, visibility limits, smoothing.
-
-**Left/right:** the preview is mirrored (most people find a mirror natural), but
-"left leg" always means the *patient's anatomical left* in the UI, overlays,
-and CSVs. The single place that reconciles mirroring with MediaPipe's
-landmark naming is `vision.landmark_side()`. Set `MIRROR_VIEW = False` in
-settings.py to disable mirroring — nothing else needs to change.
-
-## Layout
-
+```powershell
+.\venv\Scripts\python.exe main.py
 ```
-main.py        entry point
-settings.py    every tunable constant + colors
-vision.py      the one camera/MediaPipe thread + overlay drawing
-metrics.py     knee angle, face features, pain scoring
-exercises.py   rep counters + single-leg hold timer, organised into sets
-session.py     per-frame session logic + summary
-records.py     profiles + session CSV/video files
-gui/           customtkinter pages and widgets
+
+## Build the Windows app
+
+With the project environment created and dependencies installed, run this from `Knee-check-main`:
+
+```powershell
+.\build_windows.ps1
 ```
+
+The script builds the app with PyInstaller. If Inno Setup 6 is installed, it also creates `dist\KneeCheck-Setup18.exe`; otherwise, it leaves the packaged app in `dist\KneeCheck`.
+
+## Using the app
+
+1. Create a profile or choose a returning user. New profiles can complete a short neutral-face scan; returning users load their saved baseline.
+2. Select an activity and configure the target leg, sets, repetitions, or hold duration.
+3. Position yourself so the selected leg and upper body are visible in the camera preview, then follow the on-screen prompts.
+4. Review the session summary when finished. You can stop early; completed work is still summarized.
+
+The camera preview is mirrored by default. Left and right labels refer to the user's anatomical sides.
+
+## Saved data and privacy
+
+Profiles and session records are stored locally. A session can include:
+
+| File | Contents |
+| --- | --- |
+| `frames.csv` | Frame-level timing, knee angle, exercise progress, pain estimate, and tracking status |
+| `face_points.csv` | Face landmark coordinates used during the session |
+| `summary.csv` | Session summary fields |
+| `capture.mp4` | Recorded video, only when video capture was enabled |
+
+On an installed Windows build, writable app data is stored under `%LOCALAPPDATA%\KneeCheck`. In a source run, session and profile data are stored in the project data locations. Review the selected recording option before starting a session, especially when using a shared computer.
+
+## Project layout
+
+```text
+Knee-check-main/
+  main.py        Application entry point
+  gui/           Pages and interface widgets
+  vision.py      Camera capture, pose tracking, and drawing
+  metrics.py     Knee-angle and facial-feature calculations
+  exercises.py   Repetition counters and hold timing
+  session.py     Live session state and summaries
+  records.py     Profiles and saved session records
+  settings.py    Exercise thresholds and application settings
+  profiles/      Example and local profile data
+```
+
+## Configuration
+
+Exercise thresholds, display settings, and related constants are defined in [`Knee-check-main/settings.py`](Knee-check-main/settings.py). Change them carefully and validate any settings used in a research or clinical workflow.
