@@ -1,0 +1,2 @@
+# Build-only dependency for producing the Windows bundle.
+pyinstaller>=6.0,<7

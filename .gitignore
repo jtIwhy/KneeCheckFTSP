@@ -1,0 +1,9 @@
+**/sessions/
+**/venv/
+**/build/
+**/dist/
+**/profiles/
+**/__pycache__/
+validation_render/
+_specs_render/
+*.py[cod]
