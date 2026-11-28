@@ -14,7 +14,7 @@ scores. Saving video requires flipping an explicit switch on the setup page
 ## Run it
 
 ```powershell
-cd kneecheck
+cd knee-check-main
 pip install -r requirements.txt
 python main.py
 ```
