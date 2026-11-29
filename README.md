@@ -88,3 +88,6 @@ Knee-check-main/
 ## Configuration
 
 Exercise thresholds, display settings, and related constants are defined in [`Knee-check-main/settings.py`](Knee-check-main/settings.py). Change them carefully and validate any settings used in a research or clinical workflow.
+
+
+[Download the KneeCheck app]([YOUR_GOOGLE_DRIVE_LIN](https://drive.google.com/file/d/1Uhu5F9D1E7GDS4rp_pCEpU03j7g9KtR_/view?usp=sharing)K)
